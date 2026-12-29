@@ -18,7 +18,7 @@ async function get(path, raw = false) {
 }
 
 const projects = await get("/pages/projects");
-console.log("Projects found", projects.length);
+
 const matches = projects.filter(p => {
   const prod = p.deployment_configs?.production;
   return prod?.d1_databases?.DB?.id === db && prod?.kv_namespaces?.SITE_CONFIG?.namespace_id === kv;
@@ -29,6 +29,7 @@ if (!p.canonical_deployment || !p.production_branch) throw Error("Missing produc
 console.log("Matched live project", p.subdomain, "last deployed", p.canonical_deployment.created_on);
 if (!/^[a-z0-9-]+$/.test(p.name) || !/^[\w./-]+$/.test(p.production_branch)) throw Error("Unexpected project or branch name");
 const base = "/storage/kv/namespaces/" + kv;
+if (!p.deployment_configs.production.env_vars?.AUTH_SECRET) throw Error("AUTH_SECRET is missing");
 const enabled = await get(base + "/values/EMAIL_SERVICE_ENABLED", true);
 const keys = await get(base + "/keys?prefix=RESEND_API_KEY");
 console.log("Sending enabled", enabled === "true", "Resend key present", keys.some(k => k.name === "RESEND_API_KEY"));
