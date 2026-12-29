@@ -54,5 +54,5 @@ jobs:
             .name = $name | .d1_databases[0].database_name = $database |
             .d1_databases[0].database_id = $db | .kv_namespaces[0].id = $kv
           ' wrangler.example.json > wrangler.json
-          npx --yes wrangler@4.172.1 whoami > /dev/null
-          npx --yes wrangler@4.172.1 pages deploy .vercel/output/static --project-name "$PAGES_PROJECT" --branch "$PRODUCTION_BRANCH" --commit-hash "$GITHUB_SHA"
+          pnpm exec wrangler whoami > /dev/null
+          pnpm exec wrangler pages deploy .vercel/output/static --project-name "$PAGES_PROJECT" --branch "$PRODUCTION_BRANCH" --commit-hash "$GITHUB_SHA"
