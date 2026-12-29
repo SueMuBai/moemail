@@ -9,12 +9,16 @@ async function get(path, raw = false) {
     headers: { Authorization: "Bearer " + token }
   });
   if (raw && response.status === 404) return "";
-  if (!response.ok) throw Error("Cloudflare request failed with HTTP " + response.status);
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}));
+    throw Error("Cloudflare " + path.split("/")[1] + " request failed with HTTP " + response.status + ", codes " + result.errors?.map(e => e.code));
+  }
   if (raw) return response.text();
   return (await response.json()).result;
 }
 
-const projects = await get("/pages/projects?per_page=100");
+const projects = await get("/pages/projects");
+console.log("Projects found", projects.length);
 const matches = projects.filter(p => {
   const prod = p.deployment_configs?.production;
   return prod?.d1_databases?.DB?.id === db && prod?.kv_namespaces?.SITE_CONFIG?.namespace_id === kv;
